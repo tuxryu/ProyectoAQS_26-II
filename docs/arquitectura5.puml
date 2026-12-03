@@ -24,7 +24,7 @@ rectangle "Capa 3: Adaptadores de Entrada REST (adapter/in/web · JSON en :8080)
 
   component "<<Adaptador REST>>\nPolizaController + PolizaEscrituraController\n--\n• GET /polizas (6 filtros + paginación)\n• GET /polizas/{clave}\n• POST /polizas · PATCH /polizas/{clave}\n• DELETE /polizas/{clave}?confirmar=true" as APol #A3E4B7
 
-  component "<<Adaptador REST>>\nBeneficiarioController\n--\n• GET /beneficiarios\n• POST /polizas/{clave}/beneficiarios\n• GET /polizas/{clave}/beneficiarios" as ABen #A3E4B7
+  component "<<Adaptador REST>>\nBeneficiarioController\n--\n• GET /beneficiarios · GET /polizas/{clave}/beneficiarios\n• POST /polizas/{clave}/beneficiarios\n• PUT /polizas/{clave}/beneficiarios (compuesto)\n• DELETE /polizas/{clave}/beneficiarios?confirmar=true" as ABen #A3E4B7
 
   component "<<shared/adapter/in/web>>\nGlobalExceptionHandler\n--\n• 400, 404, 409, 422, 502, 503\n• ErrorResponse sanitizado" as GEH #D5F5E3
 }
@@ -44,8 +44,8 @@ rectangle "Capa 2: Casos de Uso (Monolito Modular — 3 Contextos Delimitados Ai
   }
 
   package "Módulo Beneficiarios (beneficiarios/application)" as MSB #FFFFFF {
-    component "<<port/in>>\nAltaBeneficiarioUseCase · ConsultaBeneficiarioUseCase\nRegistrar / ConsultarBeneficiarioUseCasePort" as PInBen #EDE7F6
-    component "<<Servicio de Aplicación>>\nBeneficiarioService\n--\n• Exige póliza existente (404) y no duplicado (409)\n• Valida tope acumulado <= 100% vía GET /beneficiarios\n• Relectura GET tras escritura" as SBen #C5B3E6
+    component "<<port/in>>\nAltaBeneficiarioUseCase · ConsultaBeneficiarioUseCase\nRegistrar / ConsultarBeneficiarioUseCasePort\nModificacion / BajaBeneficiarioUseCase" as PInBen #EDE7F6
+    component "<<Servicio de Aplicación>>\nBeneficiarioService\n--\n• Exige póliza existente (404) y no duplicado (409)\n• Valida tope acumulado <= 100% vía GET /beneficiarios\n• Edición y baja individual compuesta · relectura GET" as SBen #C5B3E6
     component "<<port/out>>\nBeneficiarioSistemaDuenoPort\nPolizaServicioPort" as POutBen #FFF3E0
   }
 }
@@ -79,7 +79,7 @@ note right of C4out
     módulos aislados en core; ui/web y adapter/in/web
     solo invocan port/in (nunca service, port/out,
     adapter/out ni infrastructure).
-  • Checkstyle (OpenJDK) + 173 pruebas automáticas.
+  • Checkstyle (OpenJDK) + 189 pruebas automáticas.
 end note
 
 ' Capa 4 Entrada -> Puertos de Entrada (en memoria, regla ArchUnit) y REST
